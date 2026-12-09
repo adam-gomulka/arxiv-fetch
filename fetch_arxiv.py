@@ -32,6 +32,23 @@ left untouched. A red build means "no new data", never "corrupted data".
 Records are merged by arXiv id into a rolling archive retained for RETAIN_DAYS,
 so a failed day loses nothing and coverage improves over successive runs.
 
+ARRIVAL STAMPS, EVENTS AND THE MAILING LEDGER (schema 2)
+---------------------------------------------------------
+Every record carries `first_seen` (when this feed first held it) and `seen_at`
+(when its latest screenable event arrived: the first announcement, or a new
+revision). Downstream screening windows on `seen_at`, not on `published`:
+INSPIRE dates papers by submission and indexes them days late, so a window on
+`published` silently skipped about 30% of new papers in Oct-Dec 2026.
+
+Records are never overwritten wholesale. Each arXiv announcement is appended to
+`events`; INSPIRE only fills fields the RSS record lacks; a revision (new
+version) updates the record and its `seen_at`, even when its abstract is
+unchanged.
+
+`mailings` records every RSS announcement captured, keyed by its mailing date,
+and `rss_checks` records, per UTC day, how many runs after the RSS rebuild saw
+an empty feed. Together they let a reader tell "no announcement" from "lost".
+
 arXiv RSS help:  https://info.arxiv.org/help/rss.html
 arXiv API terms: https://info.arxiv.org/help/api/tou.html
 """
@@ -63,6 +80,11 @@ USER_AGENT = os.environ.get(
 RSS_URL = f"https://rss.arxiv.org/rss/{CATEGORY}"
 INSPIRE_URL = "https://inspirehep.net/api/literature"
 API_URL = "https://export.arxiv.org/api/query"
+
+SCHEMA = 2
+RSS_REBUILT_UTC_HOUR = 5        # RSS rebuilds at midnight US Eastern: 04:00 UTC (EDT) / 05:00 UTC (EST)
+EMPTY_RSS_RETRY = float(os.environ.get("ARXIV_EMPTY_RSS_RETRY", "120"))
+TS = "%Y-%m-%dT%H:%M:%SZ"
 
 ARXIV_ID_RE = re.compile(r"(\d{4}\.\d{4,5})(?:v(\d+))?")
 
@@ -139,6 +161,30 @@ def http_get(url, backoff=None, _sleep=time.sleep, timeout=120):
     raise RuntimeError("unreachable")
 
 
+def split_authors(creators):
+    """Split an RSS creator list on commas outside parentheses.
+
+    RSS appends affiliations in brackets, and those contain commas:
+    "A (Univ X, Country), B" must give two authors, not three fragments.
+    """
+    out, depth, cur = [], 0, []
+    for ch in creators:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        if ch == "," and depth == 0:
+            out.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    out.append("".join(cur))
+    if depth > 0:                 # unclosed bracket: never let it swallow later authors
+        out = creators.split(",")
+    names = [" ".join(a.split()) for a in out]
+    return [re.sub(r"^and\s+", "", a) for a in names if a]
+
+
 def blank_record(arxiv_id, version=""):
     return {
         "id": arxiv_id,
@@ -192,8 +238,7 @@ def parse_rss(xml_bytes):
             abstract = desc.split("Abstract:", 1)[1]
         rec["abstract"] = abstract.strip()
 
-        creators = child_text(item, "creator")
-        rec["authors"] = [a.strip() for a in creators.split(",") if a.strip()]
+        rec["authors"] = split_authors(child_text(item, "creator"))
 
         cats = children_text(item, "category")
         rec["categories"] = cats
@@ -222,9 +267,17 @@ def parse_rss(xml_bytes):
     return records
 
 
-def source_rss(_now):
+def source_rss(now, _sleep=time.sleep):
     log(f"  GET {RSS_URL}")
-    return parse_rss(http_get(RSS_URL))
+    got = parse_rss(http_get(RSS_URL))
+    # Mailings are dated Monday to Friday. An empty feed on those days after the
+    # rebuild has been seen at 06:00-08:00 UTC on ordinary announcement days, so
+    # look once more before believing it.
+    if not got and now.weekday() < 5 and now.hour >= RSS_REBUILT_UTC_HOUR and EMPTY_RSS_RETRY > 0:
+        log(f"  empty on a weekday; retrying once in {EMPTY_RSS_RETRY:.0f}s")
+        _sleep(EMPTY_RSS_RETRY)
+        got = parse_rss(http_get(RSS_URL))
+    return got
 
 
 # --------------------------------------------------------------------------
@@ -376,63 +429,200 @@ if TRY_API:
 # Archive handling
 # --------------------------------------------------------------------------
 
+REVISION = ("replace", "replace-cross")
+FILLABLE = ("title", "abstract", "authors", "categories", "primary_category", "doi")
+
+
 def load_existing(path):
+    """Return (records by id, previous payload). Migrates schema-1 records."""
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
     except (FileNotFoundError, json.JSONDecodeError):
-        return {}
-    return {r["id"]: r for r in data.get("records", []) if r.get("id")}
+        return {}, {}
+    records = {}
+    for r in data.get("records", []):
+        if r.get("id"):
+            records[r["id"]] = migrate(r, data.get("generated_at", ""))
+    if "mailings" not in data:
+        data["mailings"] = seed_mailings(records.values())
+    return records, data
 
 
-def better(new, old):
-    """Prefer the record carrying more usable content."""
-    def score(r):
-        return (
-            bool(r.get("abstract")),
-            bool(r.get("authors")),
-            len(r.get("abstract") or ""),
-            len(r.get("categories") or []),
-        )
-    return new if score(new) > score(old) else old
+def seed_mailings(records):
+    """Rebuild the mailing ledger from schema-1 RSS records (one-off, at migration)."""
+    out = {}
+    for r in records:
+        for e in r.get("events", []):
+            if e.get("source") != "arxiv-rss" or not e.get("mailing"):
+                continue
+            m = out.setdefault(e["mailing"], {"first_fetched": e["seen"], "items": 0, "by_type": {},
+                                              "seeded": True})
+            m["items"] += 1
+            m["by_type"][e["type"]] = m["by_type"].get(e["type"], 0) + 1
+            m["first_fetched"] = min(m["first_fetched"], e["seen"])
+            m["last_fetched"] = max(m.get("last_fetched", ""), e["seen"])
+    return out
 
 
-def merge(existing, fetched):
+def migrate(rec, generated_at):
+    """Give a schema-1 record the schema-2 fields.
+
+    Its true arrival time is unknown; `published` is the best stand-in and puts
+    it where the old published-date windows already screened (or missed) it.
+    tools/backfill_first_seen.py can replace the estimate from git history.
+    """
+    if "events" in rec:
+        return rec
+    stamp = rec.get("published") or generated_at
+    rec["first_seen"] = rec.get("first_seen") or stamp
+    rec["seen_at"] = rec.get("seen_at") or stamp
+    rec["seen_estimated"] = True
+    rec["sources"] = [rec["source"]] if rec.get("source") else []
+    rec["events"] = [event_of(rec, stamp)]
+    return rec
+
+
+def event_of(rec, seen):
+    return {
+        "type": rec.get("announce_type") or rec.get("source") or "",
+        "version": rec.get("version", ""),
+        "mailing": (rec.get("published") or "")[:10],
+        "source": rec.get("source", ""),
+        "seen": seen,
+    }
+
+
+def same_event(a, b):
+    return all(a.get(k) == b.get(k) for k in ("type", "version", "mailing", "source"))
+
+
+def fill_missing(old, new):
+    for k in FILLABLE:
+        if not old.get(k) and new.get(k):
+            old[k] = new[k]
+
+
+def take_announcement(old, new):
+    """Copy the arXiv announcement fields of `new` (an RSS record) onto `old`."""
+    for k in ("version", "title", "abstract", "authors", "categories", "primary_category",
+              "cross_listed", "announce_type", "published", "updated"):
+        if new.get(k) not in (None, "", []):
+            old[k] = new[k]
+    old["source"] = "arxiv-rss"
+
+
+def ver(v):
+    return int(v) if str(v).isdigit() else 0
+
+
+def fresh(rec, now_s):
+    rec = dict(rec)
+    rec["first_seen"] = now_s
+    rec["seen_at"] = now_s
+    rec["sources"] = [rec["source"]]
+    rec["events"] = [event_of(rec, now_s)]
+    return rec
+
+
+def merge(existing, fetched, now):
+    """Merge fetched records into the archive. Returns (records, added, revised).
+
+    Rules:
+      * a new id is added, stamped first_seen = seen_at = now;
+      * an event already recorded is a no-op (several runs a day re-read the same mailing);
+      * INSPIRE never replaces arXiv announcement data; it only fills empty fields;
+      * an RSS announcement replaces INSPIRE-only data, without re-triggering
+        screening unless it is a revision;
+      * an RSS revision with a higher version, or a later mailing, updates the
+        record and moves seen_at to now, whatever the abstract length.
+    """
+    now_s = now.strftime(TS)
     merged = dict(existing)
-    added = 0
+    added = revised = 0
     for rec in fetched:
         rid = rec["id"]
-        if rid in merged:
-            merged[rid] = better(rec, merged[rid])
-        else:
-            merged[rid] = rec
+        old = merged.get(rid)
+        if old is None:
+            merged[rid] = fresh(rec, now_s)
             added += 1
-    return merged, added
+            continue
+        ev = event_of(rec, now_s)
+        if any(same_event(ev, e) for e in old["events"]):
+            fill_missing(old, rec)
+            continue
+        if rec["source"] not in old["sources"]:
+            old["sources"].append(rec["source"])
+        if rec["source"] != "arxiv-rss":
+            fill_missing(old, rec)
+            continue
+        had_rss = any(e["source"] == "arxiv-rss" for e in old["events"])
+        old["events"].append(ev)
+        is_rev = rec.get("announce_type") in REVISION
+        newer = ver(rec.get("version")) > ver(old.get("version")) or \
+            (rec.get("published", "") > old.get("published", "") and old.get("source") == "arxiv-rss")
+        if not had_rss and not is_rev:
+            take_announcement(old, rec)          # INSPIRE-only record now has its announcement
+        elif is_rev and (newer or not had_rss):
+            take_announcement(old, rec)
+            old["seen_at"] = now_s
+            old.pop("seen_estimated", None)
+            revised += 1
+        else:
+            fill_missing(old, rec)
+    return merged, added, revised
 
 
 def prune(records, now, retain_days):
-    cutoff = now - timedelta(days=retain_days)
-    kept, dropped = [], 0
-    for rec in records:
-        stamp = rec.get("published", "")
-        try:
-            when = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        except ValueError:
-            kept.append(rec)  # unparseable: keep rather than silently discard
+    """Drop records with no activity (arrival or revision) for retain_days."""
+    cutoff = (now - timedelta(days=retain_days)).strftime(TS)
+    kept = [r for r in records if (r.get("seen_at") or r.get("published") or cutoff) >= cutoff]
+    return kept, len(records) - len(kept)
+
+
+def update_ledger(prev, rss, rss_ok, now, retain_days):
+    """Maintain `mailings` (one entry per RSS announcement captured) and
+    `rss_checks` (per UTC day: runs after the rebuild, and how many were empty)."""
+    mailings = dict(prev.get("mailings") or {})
+    checks = dict(prev.get("rss_checks") or {})
+    now_s = now.strftime(TS)
+    by_day = {}
+    for r in rss:
+        by_day.setdefault((r.get("published") or "")[:10], []).append(r)
+    for day, recs in by_day.items():
+        if not day:
             continue
-        if when >= cutoff:
-            kept.append(rec)
-        else:
-            dropped += 1
-    return kept, dropped
+        counts = {}
+        for r in recs:
+            t = r.get("announce_type") or "?"
+            counts[t] = counts.get(t, 0) + 1
+        entry = mailings.get(day) or {"first_fetched": now_s}
+        entry["items"] = max(entry.get("items", 0), len(recs))
+        entry["by_type"] = counts
+        entry["last_fetched"] = now_s
+        mailings[day] = entry
+    if now.hour >= RSS_REBUILT_UTC_HOUR:
+        day = now.strftime("%Y-%m-%d")
+        c = checks.get(day) or {"runs": 0, "empty": 0, "failed": 0}
+        c["runs"] += 1
+        if not rss_ok:
+            c["failed"] += 1
+        elif not rss:
+            c["empty"] += 1
+        c["mailing_seen"] = max(by_day) if by_day else c.get("mailing_seen")
+        checks[day] = c
+    cutoff = (now - timedelta(days=retain_days)).strftime("%Y-%m-%d")
+    mailings = {k: v for k, v in sorted(mailings.items()) if k >= cutoff}
+    checks = {k: v for k, v in sorted(checks.items()) if k >= cutoff}
+    return mailings, checks
 
 
-def main():
-    now = datetime.now(timezone.utc)
-    existing = load_existing(OUT_PATH)
+def main(now=None):
+    now = now or datetime.now(timezone.utc)
+    existing, prev = load_existing(OUT_PATH)
     log(f"existing feed holds {len(existing)} records")
 
-    fetched, report = [], {}
+    fetched, report, rss = [], {}, []
     for name, fn in SOURCES:
         log(f"source {name}:")
         try:
@@ -445,18 +635,24 @@ def main():
         report[name] = {"ok": bool(got), "records": len(got)}
         if not got:
             report[name]["error"] = "returned no records"
+        if name == "arxiv-rss":
+            rss = got
         fetched.extend(got)
 
     if not fetched:
         log("FATAL: every source returned nothing; existing feed left untouched")
         return 1
 
-    merged_map, added = merge(existing, fetched)
-    records = sorted(merged_map.values(), key=lambda r: r.get("published", ""), reverse=True)
+    merged_map, added, revised = merge(existing, fetched, now)
+    records = sorted(merged_map.values(),
+                     key=lambda r: (r.get("seen_at", ""), r.get("published", "")), reverse=True)
     records, dropped = prune(records, now, RETAIN_DAYS)
+    rss_ok = "error" not in report.get("arxiv-rss", {}) or report["arxiv-rss"]["error"] == "returned no records"
+    mailings, checks = update_ledger(prev, rss, rss_ok, now, RETAIN_DAYS)
 
     payload = {
-        "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "schema": SCHEMA,
+        "generated_at": now.strftime(TS),
         "category": CATEGORY,
         "sources": report,
         "sources_ok": [n for n, r in report.items() if r["ok"]],
@@ -464,10 +660,13 @@ def main():
         "retain_days": RETAIN_DAYS,
         "fetched_this_run": len(fetched),
         "added_this_run": added,
+        "revised_this_run": revised,
         "pruned_this_run": dropped,
         "record_count": len(records),
-        "oldest_retained": records[-1]["published"] if records else None,
-        "newest_retained": records[0]["published"] if records else None,
+        "oldest_retained": min((r.get("published", "") for r in records), default=None),
+        "newest_retained": max((r.get("published", "") for r in records), default=None),
+        "mailings": mailings,
+        "rss_checks": checks,
         "records": records,
     }
 
@@ -478,7 +677,7 @@ def main():
 
     log(
         f"wrote {OUT_PATH}: {len(records)} retained "
-        f"({len(fetched)} fetched, {added} new, {dropped} pruned) "
+        f"({len(fetched)} fetched, {added} new, {revised} revised, {dropped} pruned) "
         f"via {payload['sources_ok']}"
     )
     return 0
