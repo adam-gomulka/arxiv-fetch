@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated_at": "2026-12-10T13:07:11Z",
+ "generated_at": "2026-12-10T14:29:30Z",
  "category": "astro-ph.CO",
  "sources": {
   "arxiv-rss": {
@@ -19,9 +19,9 @@
  "window_days": 20,
  "retain_days": 45,
  "fetched_this_run": 442,
- "added_this_run": 45,
- "revised_this_run": 5,
- "pruned_this_run": 27,
+ "added_this_run": 0,
+ "revised_this_run": 0,
+ "pruned_this_run": 0,
  "record_count": 1253,
  "oldest_retained": "2026-10-27T00:00:00Z",
  "newest_retained": "2026-12-10T05:00:00Z",
@@ -311,12 +311,12 @@
     "replace": 11,
     "replace-cross": 18
    },
-   "last_fetched": "2026-12-10T13:07:11Z"
+   "last_fetched": "2026-12-10T14:29:30Z"
   }
  },
  "rss_checks": {
   "2026-12-10": {
-   "runs": 1,
+   "runs": 2,
    "empty": 0,
    "failed": 0,
    "mailing_seen": "2026-12-10"
