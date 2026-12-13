@@ -148,5 +148,154 @@ class Prune(unittest.TestCase):
         self.assertEqual((len(kept), dropped), (1, 0))
 
 
+FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "catchup-2026-12-04.html")
+
+
+def catchup_page():
+    with open(FIXTURE, encoding="utf-8") as fh:
+        return fh.read()
+
+
+class Catchup(unittest.TestCase):
+    def test_parse_sections(self):
+        recs, info = fa.parse_catchup(catchup_page(), "astro-ph.CO")
+        self.assertEqual(info, {"day": "2026-12-04", "settled": True, "complete": True, "total": 6})
+        self.assertEqual([r["announce_type"] for r in recs],
+                         ["new", "new", "cross", "cross", "replace", "replace"])
+        first = recs[0]
+        self.assertEqual(first["id"], "2612.04417")
+        self.assertEqual(first["version"], "1")
+        self.assertEqual(first["title"],
+                         "Little Red Dots are merger-compacted galaxies with enveloped black holes")
+        self.assertEqual(first["authors"],
+                         ["Juan Urrutia", "Malcolm Fairbairn", "Ville Vaskonen", "John Ellis"])
+        self.assertEqual(first["categories"], ["astro-ph.CO", "astro-ph.GA"])
+        self.assertEqual(first["comment"], "19 pages, 12 figures")
+        self.assertTrue(first["abstract"].startswith("The Little Red Dots (LRDs)"))
+        self.assertEqual(first["published"], "2026-12-04T05:00:00Z")
+        self.assertEqual(first["source"], "arxiv-catchup")
+        cross = recs[2]
+        self.assertEqual((cross["primary_category"], cross["cross_listed"]), ("hep-th", True))
+        self.assertEqual(recs[3]["authors"][0], "Miguel A. García-Aspeitia")
+        self.assertIn(r"\cite{Alcantara-Perez:2023jbv}", recs[3]["abstract"])
+        self.assertEqual((recs[4]["id"], recs[4]["version"]), ("2506.21677", "2"))
+        self.assertEqual(recs[5]["authors"], ["Joël Mayor", "M. Spinelli"])
+
+    def test_replacement_of_cross_list(self):
+        page = catchup_page().replace(
+            '<span class="primary-subject">Cosmology and Nongalactic Astrophysics (astro-ph.CO)</span>\n'
+            '        </div>\n\n        <p class=\'mathjax\'>\n          We present',
+            '<span class="primary-subject">Astrophysics of Galaxies (astro-ph.GA)</span>; '
+            'Cosmology and Nongalactic Astrophysics (astro-ph.CO)\n'
+            '        </div>\n\n        <p class=\'mathjax\'>\n          We present')
+        recs, _ = fa.parse_catchup(page, "astro-ph.CO")
+        self.assertEqual(recs[4]["announce_type"], "replace-cross")
+
+    def test_newest_day_is_not_settled(self):
+        page = catchup_page().replace("Continue to the next day", "")
+        _, info = fa.parse_catchup(page, "astro-ph.CO")
+        self.assertFalse(info["settled"])
+
+    def test_truncated_section_is_incomplete(self):
+        page = catchup_page().replace("showing 2 of 2", "showing 1 of 2", 1)
+        _, info = fa.parse_catchup(page, "astro-ph.CO")
+        self.assertFalse(info["complete"])
+
+    def test_fewer_entries_than_total_is_incomplete(self):
+        page = catchup_page().replace("Total of 6 entries", "Total of 46 entries")
+        _, info = fa.parse_catchup(page, "astro-ph.CO")
+        self.assertFalse(info["complete"])
+
+    def test_no_announcement_day(self):
+        page = ("<h1>Catchup results for Cosmology and Nongalactic Astrophysics on Thu, 29 Oct 2026</h1>"
+                '<a href="/catchup/astro-ph.CO/2026-10-30?abs=True&amp;page=1">Continue to the next day</a>'
+                "Total of 0 entries for Thu, 29 Oct 2026 <p>No updates for Thu, 29 Oct 2026.</p>")
+        recs, info = fa.parse_catchup(page, "astro-ph.CO")
+        self.assertEqual((recs, info["day"], info["settled"], info["total"]), ([], "2026-10-29", True, 0))
+
+    def test_summer_mailing_stamp_is_edt(self):
+        self.assertEqual(fa.mailing_stamp("2026-10-30"), "2026-10-30T04:00:00Z")
+
+
+class Backfill(unittest.TestCase):
+    NOW = datetime(2026, 12, 13, 13, 29, tzinfo=timezone.utc)   # Sunday
+
+    def test_missed_weekdays_only(self):
+        known = {"2026-12-03", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"}
+        self.assertEqual(fa.missed_mailings(self.NOW, known, days=10), ["2026-12-04"])
+        self.assertEqual(fa.missed_mailings(self.NOW, known, days=3), [])   # weekend, nothing due
+
+    def test_fetches_missed_day_and_records_it(self):
+        urls, sleeps = [], []
+
+        def get(url):
+            urls.append(url)
+            return catchup_page().encode()
+
+        known = {"2026-12-03", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"}
+        old_days = fa.BACKFILL_DAYS
+        fa.BACKFILL_DAYS = 10
+        try:
+            recs, results = fa.backfill(self.NOW, known, _get=get, _sleep=sleeps.append)
+        finally:
+            fa.BACKFILL_DAYS = old_days
+        self.assertEqual(urls, ["https://arxiv.org/catchup/astro-ph.CO/2026-12-04?abs=True"])
+        self.assertEqual(sleeps, [])
+        self.assertEqual(results["2026-12-04"]["items"], 6)
+        mail, _ = fa.update_ledger({"mailings": {d: {} for d in known}}, [], True, self.NOW, 45,
+                                   recs, results)
+        self.assertEqual(mail["2026-12-04"]["via"], "arxiv-catchup")
+        self.assertEqual(mail["2026-12-04"]["items"], 6)
+        self.assertEqual(mail["2026-12-04"]["by_type"], {"new": 2, "cross": 2, "replace": 2})
+
+    def test_unsettled_day_is_not_recorded(self):
+        page = catchup_page().replace("Continue to the next day", "")
+        recs, info = fa.parse_catchup(page, "astro-ph.CO")
+        res = {"2026-12-04": {"settled": False, "complete": True, "items": len(recs)}}
+        mail, _ = fa.update_ledger({}, [], True, self.NOW, 45, recs, res)
+        self.assertNotIn("2026-12-04", mail)
+
+    def test_failure_stops_the_run(self):
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            raise OSError("HTTP 403")
+
+        _, results = fa.backfill(self.NOW, set(), _get=get, _sleep=lambda s: None)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("error", list(results.values())[0])
+
+    def test_backfilled_paper_is_new_and_screenable(self):
+        recs, _ = fa.parse_catchup(catchup_page(), "astro-ph.CO")
+        m, added, _ = fa.merge({}, recs, self.NOW)
+        self.assertEqual(added, 6)
+        self.assertEqual(m["2612.04417"]["seen_at"], "2026-12-13T13:29:00Z")
+
+    def test_catchup_then_rss_copy_is_one_event(self):
+        recs, _ = fa.parse_catchup(catchup_page(), "astro-ph.CO")
+        m, _, _ = fa.merge({}, recs[:1], T1)
+        again = rss("2612.04417", day="2026-12-04")
+        m, added, revised = fa.merge(m, [again], T2)
+        self.assertEqual((added, revised), (0, 0))
+        self.assertEqual(len(m["2612.04417"]["events"]), 1)
+
+    def test_catchup_fills_an_inspire_only_record(self):
+        m, _, _ = fa.merge({}, [inspire("2612.04417")], T1)
+        recs, _ = fa.parse_catchup(catchup_page(), "astro-ph.CO")
+        m, _, revised = fa.merge(m, recs[:1], T2)
+        r = m["2612.04417"]
+        self.assertEqual(revised, 0)
+        self.assertEqual((r["source"], r["announce_type"]), ("arxiv-catchup", "new"))
+        self.assertEqual(r["seen_at"], "2026-12-08T11:00:00Z")      # already screened via INSPIRE
+
+    def test_catchup_revision_retriggers(self):
+        m, _, _ = fa.merge({}, [rss("2506.21677", day="2026-11-20")], T1)
+        recs, _ = fa.parse_catchup(catchup_page(), "astro-ph.CO")
+        m, _, revised = fa.merge(m, [r for r in recs if r["id"] == "2506.21677"], T2)
+        self.assertEqual(revised, 1)
+        self.assertEqual(m["2506.21677"]["version"], "2")
+
+
 if __name__ == "__main__":
     unittest.main()
