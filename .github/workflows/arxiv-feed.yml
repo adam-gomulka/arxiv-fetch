@@ -2,13 +2,31 @@ name: arXiv astro-ph.CO feed
 
 on:
   schedule:
-    # 05:40 UTC daily. arXiv announces at 20:00 US Eastern and the RSS feeds
-    # rebuild at midnight Eastern, which is 04:00 UTC in summer and 05:00 UTC
-    # in winter. Running at 05:40 clears the rebuild year-round; the earlier
-    # 02:40 slot would have read the previous day's feed every time. The odd
-    # minute avoids the on-the-hour crush on shared runners.
-    - cron: "20 0 * * *"
-  workflow_dispatch: {}
+    # arXiv announces at 20:00 US Eastern and the RSS feed rebuilds at midnight
+    # Eastern: 04:00 UTC in summer, 05:00 UTC in winter. RSS shows only the
+    # current mailing, so a run must land between two rebuilds to catch it.
+    #
+    # The single "20 0 * * *" slot (00:20 UTC, before the rebuild) plus GitHub's
+    # scheduling delays (runs started anywhere from 00:40 to 21:35 UTC, and
+    # 3 Dec had no run at all) let 4 Dec slip through: Friday's run fired at
+    # 01:06 and re-read Thursday, Saturday's found the weekend feed empty.
+    #
+    # Three slots after the rebuild give each mailing three chances, and runs
+    # that find nothing new commit nothing. Anything still missed is recovered
+    # from arxiv.org/catchup by the backfill step in fetch_arxiv.py.
+    - cron: "40 5 * * *"
+    - cron: "40 11 * * *"
+    - cron: "40 17 * * *"
+  workflow_dispatch:
+    inputs:
+      backfill_days:
+        description: "Look back this many days for missed mailings (default 14)"
+        required: false
+        default: "14"
+      dry_run:
+        description: "Fetch and print the summary, but do not commit the feed"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +46,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Unit tests
+        run: python -m unittest discover -s tests
+
       - name: Fetch records
         env:
           ARXIV_CATEGORY: astro-ph.CO
@@ -37,6 +58,10 @@ jobs:
           # is not attempted by default. Set to "1" if running somewhere arXiv
           # will serve, e.g. a self-hosted runner on a home connection.
           ARXIV_TRY_API: "0"
+          # Missed mailings are recovered from arxiv.org/catchup, at most
+          # ARXIV_BACKFILL_MAX pages a run, 15 s apart (robots.txt Crawl-delay).
+          ARXIV_BACKFILL_DAYS: ${{ inputs.backfill_days || '14' }}
+          ARXIV_BACKFILL_MAX: "6"
         run: python fetch_arxiv.py
 
       - name: Show summary
@@ -52,9 +77,16 @@ jobs:
               note = "" if r["ok"] else f"  <-- {r.get('error','')}"
               print(f"  {name}: {r['records']} records{note}")
           print(f"retained span {d['oldest_retained']} -> {d['newest_retained']}")
+          from datetime import date, timedelta
+          today = date.today()
+          missing = [str(today - timedelta(days=k)) for k in range(14, 0, -1)
+                     if (today - timedelta(days=k)).weekday() < 5
+                     and str(today - timedelta(days=k)) not in d["mailings"]]
+          print(f"weekday mailings still missing (last 14 days): {missing or 'none'}")
           PY
 
       - name: Commit if changed
+        if: ${{ !inputs.dry_run }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

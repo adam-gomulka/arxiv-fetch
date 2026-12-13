@@ -25,6 +25,26 @@ from one is topped up by another:
              default; set ARXIV_TRY_API=1 to attempt it (useful if you ever run
              this from a machine arXiv will talk to).
 
+RSS only ever shows the current mailing, so a mailing that no run happens to
+read while it is live is gone from RSS for good. That is how 4 Dec 2026 was
+lost: the 00:20 UTC schedule fired at 01:06 UTC on Friday (before the rebuild,
+so it re-read Thursday) and at 07:49 UTC on Saturday (after the weekend
+rebuild, so empty). Weekday runs that found the feed empty lost 30 Oct and
+3, 10, 13 and 17 Nov the same way. So after the sources above, a fourth step
+BACKFILLS missed mailings:
+
+  arxiv-catchup  arxiv.org/catchup/<cat>/<YYYY-MM-DD>: one page per announcement
+                 day, with new, cross-list and replacement entries and their
+                 abstracts. robots.txt allows /catchup with Crawl-delay 15, so
+                 requests are spaced 15 s apart and capped per run. Only weekdays
+                 in the last BACKFILL_DAYS with no entry in the mailing ledger are
+                 asked for, so on a normal day this makes no request at all.
+
+A catchup page is trusted only once it links to the next announcement day; the
+newest day's page can be incomplete (11 Dec showed 13 of its 45 entries on
+13 Dec). A settled page with no entries is recorded as "no announcement"
+(arXiv skipped 29 Oct, 12 Nov and 27 Nov 2026), so it is not asked for again.
+
 A source that raises, or returns nothing, is logged and skipped. The run fails
 only if every source yields nothing, and in that case the existing feed file is
 left untouched. A red build means "no new data", never "corrupted data".
@@ -53,6 +73,7 @@ arXiv RSS help:  https://info.arxiv.org/help/rss.html
 arXiv API terms: https://info.arxiv.org/help/api/tou.html
 """
 
+import html
 import json
 import os
 import re
@@ -80,6 +101,12 @@ USER_AGENT = os.environ.get(
 RSS_URL = f"https://rss.arxiv.org/rss/{CATEGORY}"
 INSPIRE_URL = "https://inspirehep.net/api/literature"
 API_URL = "https://export.arxiv.org/api/query"
+CATCHUP_URL = "https://arxiv.org/catchup/{category}/{day}?abs=True"
+
+BACKFILL_DAYS = int(os.environ.get("ARXIV_BACKFILL_DAYS", "14"))
+BACKFILL_MAX = int(os.environ.get("ARXIV_BACKFILL_MAX", "6"))
+CATCHUP_GAP = float(os.environ.get("ARXIV_CATCHUP_GAP", "15"))     # robots.txt Crawl-delay
+ANNOUNCE_SOURCES = ("arxiv-rss", "arxiv-catchup")                   # carry arXiv announcement data
 
 SCHEMA = 2
 RSS_REBUILT_UTC_HOUR = 5        # RSS rebuilds at midnight US Eastern: 04:00 UTC (EDT) / 05:00 UTC (EST)
@@ -426,6 +453,141 @@ if TRY_API:
 
 
 # --------------------------------------------------------------------------
+# Backfill: arXiv catchup pages, one per missed announcement day
+# --------------------------------------------------------------------------
+
+def mailing_stamp(day):
+    """Midnight US Eastern on `day` (when that mailing reaches RSS), as UTC, like RSS pubDate."""
+    try:
+        from zoneinfo import ZoneInfo
+        local = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=ZoneInfo("America/New_York"))
+        return local.astimezone(timezone.utc).strftime(TS)
+    except Exception:  # noqa: BLE001  (no tz database: EST is right for the winter months)
+        return f"{day}T05:00:00Z"
+
+
+def html_text(fragment):
+    text = re.sub(r"<[^>]+>", " ", fragment)
+    return " ".join(html.unescape(text).split())
+
+
+def _div(dd, cls):
+    m = re.search(rf"<div class=['\"]{cls}[^'\"]*['\"]>(.*?)</div>", dd, re.S)
+    if not m:
+        return ""
+    return html_text(re.sub(r"<span class=['\"]descriptor['\"]>.*?</span>", "", m.group(1), flags=re.S))
+
+
+def parse_catchup(page, category=None):
+    """Parse an arXiv catchup page. Returns (records, info).
+
+    info: day (YYYY-MM-DD), settled (the page links to a later announcement day),
+    complete (every section shows all its entries), total (entries arXiv reports).
+    """
+    category = category or CATEGORY
+    info = {"day": "", "settled": False, "complete": True, "total": None}
+    m = re.search(r"<h1>[^<]*\bon\s+\w{3},\s+(\d{1,2}\s+\w{3}\s+\d{4})\s*</h1>", page)
+    if m:
+        info["day"] = datetime.strptime(m.group(1), "%d %b %Y").strftime("%Y-%m-%d")
+    info["settled"] = "Continue to the next day" in page
+    m = re.search(r"Total of (\d+) entries", page)
+    if m:
+        info["total"] = int(m.group(1))
+    stamp = mailing_stamp(info["day"]) if info["day"] else ""
+
+    records = []
+    sections = re.split(r"<h3>", page)[1:]
+    for sec in sections:
+        head = sec.split("</h3>", 1)[0]
+        shown = re.search(r"showing (\d+) of (\d+)", head)
+        if shown and shown.group(1) != shown.group(2):
+            info["complete"] = False
+        kind = head.split()[0].lower() if head.split() else ""
+        for dt, dd in re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", sec, re.S):
+            idm = re.search(r'/abs/(\d{4}\.\d{4,5})', dt)
+            if not idm:
+                continue
+            arxiv_id = idm.group(1)
+            vm = re.search(rf"/html/{re.escape(arxiv_id)}v(\d+)", dt)
+            version = vm.group(1) if vm else ("1" if kind in ("new", "cross") else "")
+            rec = blank_record(arxiv_id, version)
+            rec["title"] = _div(dd, "list-title")
+            am = re.search(r"<div class=['\"]list-authors['\"]>(.*?)</div>", dd, re.S)
+            rec["authors"] = [html_text(a) for a in re.findall(r"<a [^>]*>(.*?)</a>", am.group(1), re.S)] if am else []
+            rec["comment"] = _div(dd, "list-comments")
+            rec["journal_ref"] = _div(dd, "list-journal-ref")
+            subjects = _div(dd, "list-subjects")
+            cats = re.findall(r"\(([a-z-]+(?:\.[A-Za-z-]+)?)\)", subjects)
+            rec["categories"] = cats
+            rec["primary_category"] = cats[0] if cats else ""
+            pm = re.search(r"<p class=['\"]mathjax['\"]>(.*?)</p>", dd, re.S)
+            rec["abstract"] = html_text(pm.group(1)) if pm else ""
+            if kind == "replacement":
+                rec["announce_type"] = "replace" if rec["primary_category"] == category else "replace-cross"
+            elif kind == "cross":
+                rec["announce_type"] = "cross"
+            else:
+                rec["announce_type"] = "new"
+            rec["cross_listed"] = rec["announce_type"].endswith("cross") or (
+                bool(rec["primary_category"]) and rec["primary_category"] != category)
+            rec["published"] = rec["updated"] = stamp
+            rec["source"] = "arxiv-catchup"
+            records.append(rec)
+    if info["total"] is not None and info["total"] != len(records):
+        info["complete"] = False
+    return records, info
+
+
+def missed_mailings(now, known, days=None):
+    """Weekdays in the last `days` days, before today (UTC), with no ledger entry."""
+    days = BACKFILL_DAYS if days is None else days
+    today = now.date()
+    out = []
+    for back in range(days, 0, -1):
+        d = today - timedelta(days=back)
+        if d.weekday() < 5 and d.strftime("%Y-%m-%d") not in known:
+            out.append(d.strftime("%Y-%m-%d"))
+    return out
+
+
+def backfill(now, known, _get=None, _sleep=time.sleep):
+    """Fetch catchup pages for missed mailings. Returns (records, results by day).
+
+    A result is {"settled", "complete", "items", "total"} or {"error"}. Only
+    settled days are written to the ledger, so an unsettled one is asked for
+    again on the next run.
+    """
+    get = _get or (lambda url: http_get(url, backoff=[60], _sleep=_sleep))
+    records, results = [], {}
+    todo = missed_mailings(now, known)
+    if len(todo) > BACKFILL_MAX:
+        log(f"  {len(todo)} missed mailings; taking the newest {BACKFILL_MAX} this run")
+        todo = todo[-BACKFILL_MAX:]
+    for n, day in enumerate(todo):
+        if n:
+            _sleep(CATCHUP_GAP)
+        url = CATCHUP_URL.format(category=CATEGORY, day=day)
+        log(f"  GET {url}")
+        try:
+            got, info = parse_catchup(get(url).decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001
+            # One retry inside http_get, then stop: if arxiv.org is refusing us,
+            # asking for the other days only makes it worse. The next run retries.
+            log(f"    FAILED: {exc}; stopping backfill for this run")
+            results[day] = {"error": str(exc)[:200]}
+            break
+        if info["day"] and info["day"] != day:
+            log(f"    page is for {info['day']}, not {day}; ignored")
+            results[day] = {"error": f"page dated {info['day']}"}
+            continue
+        results[day] = {"settled": info["settled"], "complete": info["complete"],
+                        "items": len(got), "total": info["total"]}
+        log(f"    {len(got)} entries (settled={info['settled']}, complete={info['complete']})")
+        records.extend(got)
+    return records, results
+
+
+# --------------------------------------------------------------------------
 # Archive handling
 # --------------------------------------------------------------------------
 
@@ -497,6 +659,13 @@ def same_event(a, b):
     return all(a.get(k) == b.get(k) for k in ("type", "version", "mailing", "source"))
 
 
+def same_announcement(a, b):
+    """One arXiv announcement read twice, once from RSS and once from catchup."""
+    return (a.get("source") in ANNOUNCE_SOURCES and b.get("source") in ANNOUNCE_SOURCES
+            and a.get("mailing") and a.get("mailing") == b.get("mailing")
+            and a.get("type") == b.get("type"))
+
+
 def fill_missing(old, new):
     for k in FILLABLE:
         if not old.get(k) and new.get(k):
@@ -504,12 +673,15 @@ def fill_missing(old, new):
 
 
 def take_announcement(old, new):
-    """Copy the arXiv announcement fields of `new` (an RSS record) onto `old`."""
+    """Copy the arXiv announcement fields of `new` (an RSS or catchup record) onto `old`."""
     for k in ("version", "title", "abstract", "authors", "categories", "primary_category",
               "cross_listed", "announce_type", "published", "updated"):
         if new.get(k) not in (None, "", []):
             old[k] = new[k]
-    old["source"] = "arxiv-rss"
+    for k in ("comment", "journal_ref"):
+        if new.get(k) and not old.get(k):
+            old[k] = new[k]
+    old["source"] = new.get("source") or "arxiv-rss"
 
 
 def ver(v):
@@ -532,10 +704,11 @@ def merge(existing, fetched, now):
       * a new id is added, stamped first_seen = seen_at = now;
       * an event already recorded is a no-op (several runs a day re-read the same mailing);
       * INSPIRE never replaces arXiv announcement data; it only fills empty fields;
-      * an RSS announcement replaces INSPIRE-only data, without re-triggering
-        screening unless it is a revision;
-      * an RSS revision with a higher version, or a later mailing, updates the
-        record and moves seen_at to now, whatever the abstract length.
+      * an arXiv announcement (RSS, or a catchup backfill) replaces INSPIRE-only
+        data, without re-triggering screening unless it is a revision;
+      * an arXiv revision with a higher version, or a later mailing, updates the
+        record and moves seen_at to now, whatever the abstract length;
+      * RSS and catchup copies of one announcement are the same event.
     """
     now_s = now.strftime(TS)
     merged = dict(existing)
@@ -548,19 +721,19 @@ def merge(existing, fetched, now):
             added += 1
             continue
         ev = event_of(rec, now_s)
-        if any(same_event(ev, e) for e in old["events"]):
+        if any(same_event(ev, e) or same_announcement(ev, e) for e in old["events"]):
             fill_missing(old, rec)
             continue
         if rec["source"] not in old["sources"]:
             old["sources"].append(rec["source"])
-        if rec["source"] != "arxiv-rss":
+        if rec["source"] not in ANNOUNCE_SOURCES:
             fill_missing(old, rec)
             continue
-        had_rss = any(e["source"] == "arxiv-rss" for e in old["events"])
+        had_rss = any(e["source"] in ANNOUNCE_SOURCES for e in old["events"])
         old["events"].append(ev)
         is_rev = rec.get("announce_type") in REVISION
         newer = ver(rec.get("version")) > ver(old.get("version")) or \
-            (rec.get("published", "") > old.get("published", "") and old.get("source") == "arxiv-rss")
+            (rec.get("published", "") > old.get("published", "") and old.get("source") in ANNOUNCE_SOURCES)
         if not had_rss and not is_rev:
             take_announcement(old, rec)          # INSPIRE-only record now has its announcement
         elif is_rev and (newer or not had_rss):
@@ -580,9 +753,12 @@ def prune(records, now, retain_days):
     return kept, len(records) - len(kept)
 
 
-def update_ledger(prev, rss, rss_ok, now, retain_days):
-    """Maintain `mailings` (one entry per RSS announcement captured) and
-    `rss_checks` (per UTC day: runs after the rebuild, and how many were empty)."""
+def update_ledger(prev, rss, rss_ok, now, retain_days, backfilled=None, backfill_results=None):
+    """Maintain `mailings` (one entry per announcement captured) and
+    `rss_checks` (per UTC day: runs after the rebuild, and how many were empty).
+
+    Mailings recovered from catchup pages carry via="arxiv-catchup"; a settled
+    catchup day with no entries is recorded with no_announcement=True."""
     mailings = dict(prev.get("mailings") or {})
     checks = dict(prev.get("rss_checks") or {})
     now_s = now.strftime(TS)
@@ -600,6 +776,24 @@ def update_ledger(prev, rss, rss_ok, now, retain_days):
         entry["items"] = max(entry.get("items", 0), len(recs))
         entry["by_type"] = counts
         entry["last_fetched"] = now_s
+        mailings[day] = entry
+    by_bf = {}
+    for r in backfilled or []:
+        by_bf.setdefault((r.get("published") or "")[:10], []).append(r)
+    for day, res in (backfill_results or {}).items():
+        if not res.get("settled") or day in mailings:
+            continue
+        recs = by_bf.get(day, [])
+        counts = {}
+        for r in recs:
+            t = r.get("announce_type") or "?"
+            counts[t] = counts.get(t, 0) + 1
+        entry = {"first_fetched": now_s, "last_fetched": now_s, "items": len(recs),
+                 "by_type": counts, "via": "arxiv-catchup"}
+        if not recs:
+            entry["no_announcement"] = True
+        if not res.get("complete", True):
+            entry["incomplete"] = True
         mailings[day] = entry
     if now.hour >= RSS_REBUILT_UTC_HOUR:
         day = now.strftime("%Y-%m-%d")
@@ -639,6 +833,24 @@ def main(now=None):
             rss = got
         fetched.extend(got)
 
+    known = set((prev.get("mailings") or {}).keys())
+    known.update((r.get("published") or "")[:10] for r in rss)
+    log("backfill arxiv-catchup:")
+    try:
+        caught, bf_results = backfill(now, known)
+    except Exception as exc:  # noqa: BLE001
+        log(f"  FAILED: {exc}")
+        caught, bf_results = [], {}
+        report["arxiv-catchup"] = {"ok": False, "records": 0, "error": str(exc)[:200]}
+    if bf_results:
+        failed = sorted(d for d, r in bf_results.items() if r.get("error"))
+        report["arxiv-catchup"] = {"ok": not failed, "records": len(caught), "days": bf_results}
+        if failed:
+            report["arxiv-catchup"]["error"] = "failed for " + ", ".join(failed)
+    elif "arxiv-catchup" not in report:
+        log("  no missed mailings")
+    fetched.extend(caught)
+
     if not fetched:
         log("FATAL: every source returned nothing; existing feed left untouched")
         return 1
@@ -648,7 +860,7 @@ def main(now=None):
                      key=lambda r: (r.get("seen_at", ""), r.get("published", "")), reverse=True)
     records, dropped = prune(records, now, RETAIN_DAYS)
     rss_ok = "error" not in report.get("arxiv-rss", {}) or report["arxiv-rss"]["error"] == "returned no records"
-    mailings, checks = update_ledger(prev, rss, rss_ok, now, RETAIN_DAYS)
+    mailings, checks = update_ledger(prev, rss, rss_ok, now, RETAIN_DAYS, caught, bf_results)
 
     payload = {
         "schema": SCHEMA,
