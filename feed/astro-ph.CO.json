@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated_at": "2026-12-16T08:09:32Z",
+ "generated_at": "2026-12-16T16:17:01Z",
  "category": "astro-ph.CO",
  "sources": {
   "arxiv-rss": {
@@ -9,7 +9,7 @@
   },
   "inspire": {
    "ok": true,
-   "records": 375
+   "records": 425
   }
  },
  "sources_ok": [
@@ -18,9 +18,9 @@
  ],
  "window_days": 20,
  "retain_days": 45,
- "fetched_this_run": 434,
- "added_this_run": 57,
- "revised_this_run": 2,
+ "fetched_this_run": 484,
+ "added_this_run": 0,
+ "revised_this_run": 0,
  "pruned_this_run": 0,
  "record_count": 1296,
  "oldest_retained": "2026-11-02T00:00:00Z",
@@ -331,7 +331,7 @@
     "replace": 11,
     "replace-cross": 7
    },
-   "last_fetched": "2026-12-16T08:09:32Z"
+   "last_fetched": "2026-12-16T16:17:01Z"
   }
  },
  "rss_checks": {
@@ -372,7 +372,7 @@
    "mailing_seen": "2026-12-15"
   },
   "2026-12-16": {
-   "runs": 2,
+   "runs": 3,
    "empty": 1,
    "failed": 0,
    "mailing_seen": "2026-12-16"
@@ -524,7 +524,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -568,7 +569,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -605,7 +607,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -645,7 +648,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -683,7 +687,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -725,7 +730,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -766,7 +772,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -808,7 +815,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -846,7 +854,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -887,7 +896,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -927,7 +937,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -967,7 +978,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1009,7 +1021,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1052,7 +1065,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1093,7 +1107,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1133,7 +1148,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1177,7 +1193,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1220,7 +1237,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1260,7 +1278,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1298,7 +1317,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1336,7 +1356,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1375,7 +1396,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1414,7 +1436,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1457,7 +1480,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1495,7 +1519,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1540,7 +1565,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1578,7 +1604,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1626,7 +1653,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1665,7 +1693,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1709,7 +1738,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1752,7 +1782,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1793,7 +1824,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1831,7 +1863,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1874,7 +1907,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1915,7 +1949,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1954,7 +1989,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -1994,7 +2030,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -2050,7 +2087,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -2090,7 +2128,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -2132,7 +2171,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -2177,7 +2217,8 @@
    "first_seen": "2026-12-16T08:09:32Z",
    "seen_at": "2026-12-16T08:09:32Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3332,7 +3373,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3371,7 +3413,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3410,7 +3453,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3456,7 +3500,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3512,7 +3557,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3550,7 +3596,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3589,7 +3636,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3628,7 +3676,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
@@ -3709,7 +3758,8 @@
    "first_seen": "2026-12-15T13:29:30Z",
    "seen_at": "2026-12-15T13:29:30Z",
    "sources": [
-    "arxiv-rss"
+    "arxiv-rss",
+    "inspire"
    ],
    "events": [
     {
