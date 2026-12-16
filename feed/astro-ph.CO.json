@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated_at": "2026-12-15T13:29:30Z",
+ "generated_at": "2026-12-16T01:29:06Z",
  "category": "astro-ph.CO",
  "sources": {
   "arxiv-rss": {
@@ -9,7 +9,7 @@
   },
   "inspire": {
    "ok": true,
-   "records": 399
+   "records": 375
   }
  },
  "sources_ok": [
@@ -18,12 +18,12 @@
  ],
  "window_days": 20,
  "retain_days": 45,
- "fetched_this_run": 460,
- "added_this_run": 31,
- "revised_this_run": 7,
- "pruned_this_run": 0,
- "record_count": 1245,
- "oldest_retained": "2026-11-01T00:00:00Z",
+ "fetched_this_run": 436,
+ "added_this_run": 0,
+ "revised_this_run": 0,
+ "pruned_this_run": 6,
+ "record_count": 1239,
+ "oldest_retained": "2026-11-02T00:00:00Z",
  "newest_retained": "2026-12-15T05:00:00Z",
  "mailings": {
   "2026-11-02": {
@@ -320,7 +320,7 @@
     "replace": 15,
     "replace-cross": 13
    },
-   "last_fetched": "2026-12-15T13:29:30Z"
+   "last_fetched": "2026-12-16T01:29:06Z"
   }
  },
  "rss_checks": {
@@ -82721,287 +82721,6 @@
      "mailing": "2026-11-02",
      "source": "inspire",
      "seen": "2026-11-02T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.05476",
-   "version": "",
-   "title": "CHEX-MATE: Density profile reconstruction in galaxy clusters",
-   "authors": [
-    "Bartalucci, I.",
-    "Pratt, G.W.",
-    "Rasia, E.",
-    "Arnaud, M.",
-    "Duffy, R.T.",
-    "Bahar, Y.E.",
-    "Balboni, M.",
-    "Baraldi, E.",
-    "Batalha, R.M.",
-    "Bonafede, A.",
-    "Bourdin, H.",
-    "De Luca, F.",
-    "De Petris, M.",
-    "Ettori, S.",
-    "Ferragamo, A.",
-    "Gaspari, M.",
-    "Gastaldello, F.",
-    "Gitti, M.",
-    "Iqbal, A.",
-    "Lepore, M.",
-    "Kay, S.T.",
-    "Lovisari, L.",
-    "Mazzotta, P.",
-    "Maughan, B.J.",
-    "Oppizzi, F.",
-    "Pointecouteau, E.",
-    "Rossetti, M.",
-    "Sayers, J.",
-    "Sereno, M."
-   ],
-   "abstract": "We investigated the reconstruction of the intra-cluster medium radial density profiles in galaxy clusters, focusing on the impact of cluster morphology, dynamical state, and methodological choices, within the framework of the CHEX–MATE project. Using a sample of 109 simulated galaxy clusters analysed along 40 independent lines of sight, we compared azimuthal mean and median techniques for deprojection. We find that azimuthal median-based density profiles recover the true gas density with negligible bias over the radial range [0.15 − 1.3]R500. Mean based profiles are affected by the presence of substructures. While an accurate masking of clumps or substructures can reduce the bias to < 5%, the discrepancy increases substantially in disturbed systems or when substructures remain unresolved. The mean-to-median density ratio statistically traces projected gas inhomogeneities, although intrinsic scatter and projection effects limit its use for individual clusters. The complementary use of mean and median profiles therefore provides the most complete approach for large X-ray cluster samples.Key words: galaxies: clusters: general / galaxies: clusters: intracluster medium / X-rays: galaxies: clusters",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-01T00:00:00Z",
-   "updated": "2026-11-01T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "10.1051/0004-6361/202662344",
-   "abs_url": "https://arxiv.org/abs/2611.05476",
-   "pdf_url": "https://arxiv.org/pdf/2611.05476",
-   "source": "inspire",
-   "first_seen": "2026-11-01T00:00:00Z",
-   "seen_at": "2026-11-01T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-01",
-     "source": "inspire",
-     "seen": "2026-11-01T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.01580",
-   "version": "",
-   "title": "foraois: Fast, Flexible Extended Press-Schechter Merger Trees with a General First-Crossing Solver",
-   "authors": [
-    "Power, C.",
-    "Balu, S."
-   ],
-   "abstract": "We present foraois (Gaelic for Forest; FAW-reesh), an open-source Python framework for generating Monte Carlo dark matter halo merger tree histories. foraois separates the description of the linear density field, the physics of halo collapse, and the algorithmic construction of halo merger histories, allowing different cosmologies, collapse prescriptions, and tree building approaches to be combined within a common framework. The package implements two approaches to the same merger-tree problem of sampling progenitor masses in the excursion-set picture: the semi-empirical algorithm of Parkinson, Cole, & Helly (2008), which applies a fitted correction to the EPS progenitor distribution, and the numerical solution of the Markovian first-crossing equation developed by Zhang & Hui (2006), which for the default real-space top-hat window is an approximation to the correlated-walk problem. Linear matter power spectra for Cold, Warm, and Fuzzy Dark Matter (CDM, WDM, and FDM) can be supplied, while the modular collapse treatment provides an extension point for alternative barrier models. The framework also supports constrained merger histories based on the Brownian-bridge construction of Nadler et al. (2023). We run extensive validation and scaling tests, and also show an illustrative example of coupling foraois to a light-weight semi-analytical model of galaxy formation.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-01T00:00:00Z",
-   "updated": "2026-11-01T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.01580",
-   "pdf_url": "https://arxiv.org/pdf/2611.01580",
-   "source": "inspire",
-   "first_seen": "2026-11-01T00:00:00Z",
-   "seen_at": "2026-11-01T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-01",
-     "source": "inspire",
-     "seen": "2026-11-01T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.01505",
-   "version": "",
-   "title": "Bayesian and frequentist constraints on dark energy parameterizations using non-CMB data",
-   "authors": [
-    "Barua, Shubham",
-    "Chandrakar, Ansh",
-    "Desai, Shantanu"
-   ],
-   "abstract": "Data from the Dark Energy Spectroscopic Instrument (DESI) BAO combined with the cosmic microwave background (CMB) have provided evidence for dynamical dark energy (DDE) with a phantom crossing ($w(z) < -1$) when constraining $w_0-w_a$ parameterizations. Given the tension between BAO and CMB data within $Λ$CDM, we use only non-CMB data: Type Ia Supernovae (SNe) from the DES-Dovekie compilation, DESI BAO DR2, Gamma-Ray Bursts (GRBs) and Redshift-Space-Distortion (RSD) measurements. We use the dataset combinations GRB$+$BAO, BAO$+$SNe and GRB$+$BAO$+$SNe, each with RSD. We perform both Bayesian and frequentist analyses of two quintessence-inspired thawing dark energy parameterizations: the thawing quintessence parameterization (TQD) and the Algebraic Thawing parameterization (AT), together with the Chevallier-Polarski-Linder (CPL) and the Generalized Emergent Dark Energy parameterizations (GEDE). The GRB sample, used in this work, contributes only marginally to the constraints, while SNe tighten them considerably. The CPL equation of state shows a phantom crossing at $z\\sim 0.5$, while TQD and AT improve the best-fit $χ^2$ over $Λ$CDM, without showing phantom crossing. When SNe are included, TQD is preferred by the Bayes factor (moderately), AIC and DIC (positively). For CPL and AT, AIC and DIC prefer the extended model positively, while the Bayes factor weakly prefers $Λ$CDM over CPL and is inconclusive for AT. This difference is consistent with the Occam penalty from the prior volume in the Bayes factor. GEDE, with the DE density restricted to be suppressed at high redshifts is disfavored by all three metrics. Hence, the preference for DDE depends on the parameterization, the dataset and the comparison metric used.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-01T00:00:00Z",
-   "updated": "2026-11-01T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.01505",
-   "pdf_url": "https://arxiv.org/pdf/2611.01505",
-   "source": "inspire",
-   "first_seen": "2026-11-01T00:00:00Z",
-   "seen_at": "2026-11-01T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-01",
-     "source": "inspire",
-     "seen": "2026-11-01T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.01595",
-   "version": "",
-   "title": "Physically Motivated Stellar Populations for Galaxies at Cosmic Dawn with a Temperature-Dependent IMF",
-   "authors": [
-    "Bowling, Gibson B.",
-    "Steinhardt, Charles L.",
-    "Hobart, Lachlan J.",
-    "Meyerhoff, Carter",
-    "Headon, Jackson",
-    "Cain, Christopher",
-    "Carleton, Timothy",
-    "Croker, Kevin S.",
-    "Sparks, Hunter D.",
-    "Rincon, Maria J. Sanchez",
-    "Malinski, Maksymilian T.",
-    "Borowiak, Zachary",
-    "Watson, Caleb S.",
-    "Ortiz, Rafael",
-    "Windhorst, Rogier A.",
-    "Jansen, Rolf A.",
-    "Cohen, Seth H.",
-    "Parida, Tanish"
-   ],
-   "abstract": "The first few years of James Webb Space Telescope observations have identified previously undetected galaxies at $z>12$ and provided new constraints on galaxies at $z>8$. Many of these objects have stellar masses that are difficult to reconcile with $Λ$CDM, inferred from models not calibrated for the high-redshift Universe. This necessitates new, more astrophysically plausible stellar population models for estimating stellar masses of galaxies at cosmic dawn. We introduce a simple stellar population (SSP) library, Simple Stellar Populations with Temperature (SSPT), computed using a temperature-dependent stellar initial mass function and its implementation in the public code CIGALE. When used in a configuration designed for high-redshift galaxies that requires young stellar population ages, the new models predict stellar masses that are ~0.3-0.5 dex lower than estimates from similar CIGALE analyses using models calibrated to the local Universe, and nearly 2 dex lower than estimates from analyses using other codes and softer constraints on stellar ages. Application of these physically motivated stellar populations suggests that stellar masses of early star-forming galaxies are not in tension with $Λ$CDM, and that galaxy formation from virialized halos remains a reasonable hypothesis at the highest redshifts. The SSPT SSPs and their CIGALE implementation are released publicly.",
-   "primary_category": "astro-ph.GA",
-   "categories": [
-    "astro-ph.GA",
-    "astro-ph.CO"
-   ],
-   "cross_listed": true,
-   "announce_type": "",
-   "published": "2026-11-01T00:00:00Z",
-   "updated": "2026-11-01T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.01595",
-   "pdf_url": "https://arxiv.org/pdf/2611.01595",
-   "source": "inspire",
-   "first_seen": "2026-11-01T00:00:00Z",
-   "seen_at": "2026-11-01T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-01",
-     "source": "inspire",
-     "seen": "2026-11-01T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.02213",
-   "version": "",
-   "title": "The nucleon is not a hard sphere: screening fifth forces with Skyrmions",
-   "authors": [
-    "Brax, Philippe",
-    "Burrage, Clare",
-    "Moss, Adam"
-   ],
-   "abstract": "Laboratory searches for chameleon and symmetron fifth forces increasingly rely on individual nucleons as sources or probes, but model them as uniform spheres. Motivated by the Skyrme picture, we instead consider a nucleon profile with a constant-density core and an $r^{-6}$ pion tail, together with its exponential truncation at the physical pion mass. We derive analytic screening charges for the uniform sphere and the $r^{-6}$ profile, and extend the comparison to the exponential truncation at the physical pion mass using numerical solutions. Because the outer tail is too dilute to be screened at any coupling strength, the $r^{-6}$ tail produces a power-law enhancement over the sphere charge in strong screening, and the exponential tail has a weaker, logarithmic enhancement. Propagating this difference through the published analyses, nucleon-sourced exclusion regions extend systematically further into the strongly coupled regime. For example, symmetron constraints from neutron interferometry at $μ=1\\,\\mathrm{keV}$ reach maximal self-couplings about $1.4$ orders of magnitude higher than for a uniform-sphere neutron ($3.0$ orders of magnitude in the chiral limit),and at the dark-energy scale the hydrogen $1s$--$2s$ chameleon bound reaches couplings $1.8$ orders of magnitude weaker than for a uniform-sphere proton ($2.4$ in the chiral limit), overtaking the muonium bound.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO",
-    "gr-qc"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-01T00:00:00Z",
-   "updated": "2026-11-01T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.02213",
-   "pdf_url": "https://arxiv.org/pdf/2611.02213",
-   "source": "inspire",
-   "first_seen": "2026-11-01T00:00:00Z",
-   "seen_at": "2026-11-01T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-01",
-     "source": "inspire",
-     "seen": "2026-11-01T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.02289",
-   "version": "",
-   "title": "Thirty years of primordial deuterium abundances: A provenance-aware statistical reanalysis",
-   "authors": [
-    "de Grijs, Richard",
-    "Bono, Giuseppe"
-   ],
-   "abstract": "(ABRIDGED:) Primordial deuterium provides one of the most precise observational tests of Big Bang nucleosynthesis, yet the published literature is built on a comparatively small number of high-redshift absorption systems. We construct a provenance-aware database of 957 published primordial-D/H values from 247 publications spanning 1994--2026 and trace observational entries, wherever possible, to their underlying physical absorbers. Of the 795 observational entries, 80.1 percent represent reused individual or compilation values; only 11.4 percent correspond to new determinations of individual absorption systems. Although 52 distinct absorbers are identified overall, the eight most frequently represented systems account for 62.0 percent of all identifiable absorber mentions. An inverse Herfindahl--Hirschman measure applied to our full database gives an effective representation equivalent to only 16.28 equally represented absorbers, demonstrating that the published literature is strongly concentrated around a much smaller effective subset. Despite this strong internal dependence, the modern consensus value of $10^5({\\rm D/H})\\simeq2.5$ is robust to alternative absorber-level treatments and survives removal of the eight dominant systems. However, the apparent precision of literature-level compilations is more sensitive to repeated representation than a simple count of published values implies. We also identify a synchronised transition in the compilation literature around 2013--2014, associated with increasingly selective and homogeneous analyses while older individual values continued to circulate. The modern D/H consensus is therefore robust in central value, but the underlying literature is less statistically independent than its publication density suggests. This thus highlights the importance of provenance-aware analysis in precision cosmology.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-01T00:00:00Z",
-   "updated": "2026-11-01T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.02289",
-   "pdf_url": "https://arxiv.org/pdf/2611.02289",
-   "source": "inspire",
-   "first_seen": "2026-11-01T00:00:00Z",
-   "seen_at": "2026-11-01T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-01",
-     "source": "inspire",
-     "seen": "2026-11-01T00:00:00Z"
     }
    ]
   }
