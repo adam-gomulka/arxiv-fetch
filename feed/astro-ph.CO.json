@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated_at": "2026-12-23T18:12:24Z",
+ "generated_at": "2026-12-23T22:10:04Z",
  "category": "astro-ph.CO",
  "sources": {
   "arxiv-rss": {
@@ -350,7 +350,7 @@
     "replace": 12,
     "replace-cross": 5
    },
-   "last_fetched": "2026-12-23T18:12:24Z"
+   "last_fetched": "2026-12-23T22:10:04Z"
   }
  },
  "rss_checks": {
@@ -433,7 +433,7 @@
    "mailing_seen": "2026-12-22"
   },
   "2026-12-23": {
-   "runs": 2,
+   "runs": 3,
    "empty": 0,
    "failed": 0,
    "mailing_seen": "2026-12-23"
@@ -6668,7 +6668,7 @@
    "updated": "2026-12-21T05:00:00Z",
    "comment": "",
    "journal_ref": "",
-   "doi": "",
+   "doi": "10.5281/zenodo.23420017",
    "abs_url": "https://arxiv.org/abs/2612.30948",
    "pdf_url": "https://arxiv.org/pdf/2612.30948",
    "source": "arxiv-rss",
