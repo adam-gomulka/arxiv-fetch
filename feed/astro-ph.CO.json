@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated_at": "2026-12-29T19:07:21Z",
+ "generated_at": "2026-12-29T22:50:05Z",
  "category": "astro-ph.CO",
  "sources": {
   "arxiv-rss": {
@@ -367,7 +367,7 @@
     "replace": 15,
     "replace-cross": 6
    },
-   "last_fetched": "2026-12-29T19:07:21Z"
+   "last_fetched": "2026-12-29T22:50:05Z"
   }
  },
  "rss_checks": {
@@ -486,7 +486,7 @@
    "mailing_seen": null
   },
   "2026-12-29": {
-   "runs": 2,
+   "runs": 3,
    "empty": 0,
    "failed": 0,
    "mailing_seen": "2026-12-29"
