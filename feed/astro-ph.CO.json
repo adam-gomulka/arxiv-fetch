@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated_at": "2026-12-28T21:41:47Z",
+ "generated_at": "2026-12-29T01:15:16Z",
  "category": "astro-ph.CO",
  "sources": {
   "arxiv-rss": {
@@ -10,20 +10,33 @@
   },
   "inspire": {
    "ok": true,
-   "records": 359
+   "records": 335
+  },
+  "arxiv-catchup": {
+   "ok": true,
+   "records": 0,
+   "days": {
+    "2026-12-28": {
+     "settled": false,
+     "complete": true,
+     "items": 0,
+     "total": 0
+    }
+   }
   }
  },
  "sources_ok": [
-  "inspire"
+  "inspire",
+  "arxiv-catchup"
  ],
  "window_days": 20,
  "retain_days": 45,
- "fetched_this_run": 359,
+ "fetched_this_run": 335,
  "added_this_run": 0,
  "revised_this_run": 0,
- "pruned_this_run": 0,
- "record_count": 1279,
- "oldest_retained": "2026-11-14T00:00:00Z",
+ "pruned_this_run": 4,
+ "record_count": 1275,
+ "oldest_retained": "2026-11-15T00:00:00Z",
  "newest_retained": "2026-12-25T05:00:00Z",
  "mailings": {
   "2026-11-16": {
@@ -73440,176 +73453,6 @@
      "mailing": "2026-11-15",
      "source": "inspire",
      "seen": "2026-11-15T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.19117",
-   "version": "",
-   "title": "Testing General Relativity by Reconstructing Dark Energy and the Growth Index with Physics-Informed Neural Networks",
-   "authors": [
-    "Paliathanasis, Andronikos"
-   ],
-   "abstract": "We extend the Cosmo-PINN, a physics-informed neural network for model-independent cosmological reconstruction, to reconstruct the dark energy equation of state parameter $w_{\\mathrm{DE}}(z)$ and the growth index $γ(z)$ of matter perturbations. The reconstruction is performed through three modules: the background module, the matter growth module, and the growth index module. The background module learns the dark energy density $ρ_{\\mathrm{DE}}(z)$ from cosmological observations, and $w_{\\mathrm{DE}}(z)$ is reconstructed through the residual of the conservation equation. The reconstructed background is then passed to the other two modules, which reconstruct the observables $f(z)$ and $fσ_{8}(z)$ either directly from the linear perturbation equation of General Relativity or through an independently reconstructed growth index $γ(z)$. Comparing the two reconstructions on the same background provides a consistency test of the underlying physical framework. The network is trained on the DESI DR2 Baryon Acoustic Oscillations, Cosmic Chronometers, Type Ia Supernovae, and redshift-space distortion data. Posterior uncertainties for the reconstructed cosmological parameters and functions are obtained through Hamiltonian Monte Carlo sampling. For the different data combinations, the posterior median of the present-day dark energy equation of state lies within the range $w_{\\mathrm{DE,0}}\\in \\lbrack -0.930,-0.867]$, while the phantom divide crossing takes place at $z\\simeq 0.41$--$0.53$. The posterior median of the present-day growth index reconstructed from the data lies within $γ_{0}\\simeq 0.60$--$0.62$, indicating suppression of the growth of cosmic structure.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO",
-    "gr-qc"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-14T00:00:00Z",
-   "updated": "2026-11-14T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.19117",
-   "pdf_url": "https://arxiv.org/pdf/2611.19117",
-   "source": "inspire",
-   "first_seen": "2026-11-14T00:00:00Z",
-   "seen_at": "2026-11-14T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-14",
-     "source": "inspire",
-     "seen": "2026-11-14T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.19294",
-   "version": "",
-   "title": "Initial Conditions Dictate Gas-Stellar Counter-Rotation in Galaxies",
-   "authors": [
-    "Zhu, Lin",
-    "Yu, Hao-Ran",
-    "Bao, Min",
-    "Sheng, Ming-Jie",
-    "Qin, Jian",
-    "Lu, Shuai",
-    "Du, Min",
-    "Chen, Yanmei",
-    "Jing, Yipeng"
-   ],
-   "abstract": "We present a physical origin of gas-stellar counter-rotation in galaxies. Scale-dependent partitions of tidal torques from cosmic primordial perturbations source angular momentum for distinct baryonic components. This scale dependence maps to radial hierarchy in Lagrangian space clustering: stellar components, assembled at earlier times from the inner protohalo, retain persistent memory of small-scale tidal torques, whereas gas, accreted later from outer Lagrangian regions, is governed by large-scale perturbations and can develop counter-rotation. This mechanism is observationally testable and offers a direct probe of the hierarchical cold dark matter (CDM) paradigm. Unlike conventional late-time scenarios that only explain the existence of counter-rotation, our framework further predicts its component-resolved direction, enabling component-resolved angular momentum to serve as a new probe of primordial density perturbations and improving cosmological initial condition reconstruction.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-14T00:00:00Z",
-   "updated": "2026-11-14T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.19294",
-   "pdf_url": "https://arxiv.org/pdf/2611.19294",
-   "source": "inspire",
-   "first_seen": "2026-11-14T00:00:00Z",
-   "seen_at": "2026-11-14T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-14",
-     "source": "inspire",
-     "seen": "2026-11-14T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.19416",
-   "version": "",
-   "title": "Constraining neutrino masses with localized fast radio bursts: Current bounds and future prospects",
-   "authors": [
-    "Cao, Yin-Long",
-    "Zhang, Ji-Guo",
-    "Du, Guo-Hong",
-    "Li, Tian-Nuo",
-    "Zhang, Jing-Fei",
-    "Zhang, Xin"
-   ],
-   "abstract": "The dispersion-measure (DM)--redshift relation of fast radio bursts (FRBs) provides independent low-redshift cosmological information for neutrino-mass inference. In this work, we perform joint analyses with cosmic microwave background (CMB) data, using 120 localized FRBs with reliable host-galaxy redshifts and larger mock samples, to investigate the effects of sample size and the dark-energy model on constraints on the sum of neutrino masses, $\\sum m_ν$. In the $Λ$CDM+$\\sum m_ν$ model, CMB+FRB gives $\\sum m_ν<0.21\\,\\mathrm{eV}$, substantially relaxed relative to the current CMB+DESI result. With 1000 simulated events, CMB+FRB1(mock) gives an upper limit of $0.12\\,\\mathrm{eV}$, which decreases to $0.035\\,\\mathrm{eV}$ for CMB+FRB2(mock) with 10000 events. The latter is more stringent than the CMB+DESI limit, demonstrating the potential of large localized FRB samples to constrain neutrino mass. When the model is extended to $w_0w_a$CDM+$\\sum m_ν$, both the observed and mock samples yield upper limits of approximately $0.3$--$0.4\\,\\mathrm{eV}$, indicating that the assumed dark-energy model remains a dominant factor in these constraints. As localized FRB samples grow and the modeling of the individual DM contributions becomes more accurate, FRBs may provide further independent low-redshift information for constraining neutrino mass.",
-   "primary_category": "astro-ph.CO",
-   "categories": [
-    "astro-ph.CO",
-    "hep-ph"
-   ],
-   "cross_listed": false,
-   "announce_type": "",
-   "published": "2026-11-14T00:00:00Z",
-   "updated": "2026-11-14T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.19416",
-   "pdf_url": "https://arxiv.org/pdf/2611.19416",
-   "source": "inspire",
-   "first_seen": "2026-11-14T00:00:00Z",
-   "seen_at": "2026-11-14T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-14",
-     "source": "inspire",
-     "seen": "2026-11-14T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "2611.19491",
-   "version": "",
-   "title": "Unbound matter in the circum-halo medium: a common mediator of halo secondary bias",
-   "authors": [
-    "Ma, Qinglin",
-    "Chen, Yangyao",
-    "Mo, Houjun"
-   ],
-   "abstract": "Halo secondary bias describes the dependence of halo clustering on properties beyond mass. Here we report that a new environmental metric, the unbound matter fraction ($f_{\\rm un}$) in the $2$--$3\\,R_{\\rm vir}$ shell around a halo, can largely account for secondary bias. Using haloes with $M_{\\rm vir}=10^{10.5}$--$10^{14.5}h^{-1}{\\rm M_\\odot}$ at $z=0$ obtained from TNG300-1-Dark, we find that controlling for $f_{\\rm un}$ reduces the secondary bias of formation time, concentration, spin, shape and velocity anisotropy to a residual correlation of $\\lesssim 4\\%$, outperforming other environmental metrics such as the tidal anisotropy for spin and velocity anisotropy. Applying a stacking method to the circum-halo medium (CHM), we identify two distinct flow patterns: low-$f_{\\rm un}$ haloes co-move with coherent flows, with the CHM converging onto the haloes; in contrast, high-$f_{\\rm un}$ haloes move through dynamically hot, partially virialized structures, with the CHM passing by rather than being accreted. This dichotomy points to two distinct regimes of secondary bias, a `cold' regime and a `hot' regime, in which tidal and inertial forces act as the main drivers, respectively, with the dominant mechanism migrating from the former to the latter as haloes assemble into massive structures. At fixed large-scale environment, $f_{\\rm un}$ further indicates the presence of nearby neighbours and the competitive accretion. Our results highlight the role of unbound matter as a mediator of environmental effects on haloes, and reveal the physical mechanisms that shape the CHM pattern through which these effects are mediated.",
-   "primary_category": "astro-ph.GA",
-   "categories": [
-    "astro-ph.GA",
-    "astro-ph.CO"
-   ],
-   "cross_listed": true,
-   "announce_type": "",
-   "published": "2026-11-14T00:00:00Z",
-   "updated": "2026-11-14T00:00:00Z",
-   "comment": "",
-   "journal_ref": "",
-   "doi": "",
-   "abs_url": "https://arxiv.org/abs/2611.19491",
-   "pdf_url": "https://arxiv.org/pdf/2611.19491",
-   "source": "inspire",
-   "first_seen": "2026-11-14T00:00:00Z",
-   "seen_at": "2026-11-14T00:00:00Z",
-   "seen_estimated": true,
-   "sources": [
-    "inspire"
-   ],
-   "events": [
-    {
-     "type": "inspire",
-     "version": "",
-     "mailing": "2026-11-14",
-     "source": "inspire",
-     "seen": "2026-11-14T00:00:00Z"
     }
    ]
   }
